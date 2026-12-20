@@ -1,0 +1,11 @@
+a17f72a2ec093a8c22862fa9673c14f5ff3a320153b3c18391a296aa3df0b261  ScreenHop-preview-01.zip
+1ea5e4660e5dc1325b85090f1639a4eddbbf520cdec4be51ccf1d0ac30a88d94  ScreenHop-proposal.pdf
+5052e75b82a14c8a3172658e1da17e6e074880878a26c9c7c345d48424c414cc  review/v0.2.28.patch
+b123f683fce0d34dbab362d656d953d4868f01b503f4f3f8511c8eb2f50e1eb6  review/main-2b1d484.patch
+b1b329151824879b2e00cd4f536793e77245f239d1fd46b17e8bfb9d341ae5fe  resources/app/node_modules/cortico-world-desktop-pet/host/electron-main.cjs
+378cd4cd7a00f23d484c3ba2c3be558b7c78bd3db7764a6a9521b050027bedc6  resources/app/node_modules/cortico-world-desktop-pet/host/preload.cjs
+e172412e46844c7b0fc08798379bacbb08c9041728282d2fffdf505286b6d56f  resources/app/node_modules/cortico-world-desktop-pet/web/body-host.js
+66129aacd33967525184ecd4f650fad87a169bfbd3fb4fc9177e03829b7b79d3  resources/app/node_modules/cortico-world-desktop-pet/web/figure-frame.js
+bcce5e22346bb32543303685836c37d3ceba1bb83d552aa0b91eec9b17972208  resources/app/node_modules/cortico-world-desktop-pet/web/kit/body.js
+ede8db26c8ceed2af3f88d3f2f3def9d8d703cf8070221d3f17debb5fccf0af8  resources/app/node_modules/cortico-world-desktop-pet/web/pet-app.js
+6c6b59e13ab1b461c21c548d4957d9f6f03de6773c534e96a0220dd5f4fdabc9  resources/app/node_modules/cortico-world-desktop-pet/web/pet.css
