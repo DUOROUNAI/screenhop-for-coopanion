@@ -1,77 +1,90 @@
 <div align="center">
 
-# 🐋 跨屏散步 · ScreenHop
+# 🐋 跨屏散步
 
 **多肉奈创作**
 
-让桌宠从你眼前这块屏，走到旁边那块屏。
+让桌宠在几块屏幕之间自由走动。
 
-`原型记录 01`　`Windows x64`　`Coopanion 0.2.28`
-
-[版本校验清单](./SHA256SUMS.txt)　·　[Coopanion 原作](https://github.com/Pal-AI-Lab/Coopanion)　·　[跨屏走动讨论](https://github.com/Pal-AI-Lab/Coopanion/issues/869)
+[查看第一版](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)　·　[核对试用包](./SHA256SUMS.txt)　·　[了解原版桌宠](https://github.com/Pal-AI-Lab/Coopanion)
 
 </div>
 
 ---
 
-## 如果小窝就在脚下
+## 选好要去的屏幕，剩下的路她自己走
 
-主屏下方摆着一块窄窄的音响屏。桌宠站在主屏右边，低头一看，脚下刚好是她的小窝。
+想让桌宠换块屏幕逛逛，不用每次都拿鼠标把她拎过去了。在菜单里选好目的地，她就能一路小跑过去。遇到落差，还会借着跑起来的那股劲儿跳过去。
 
-**这时候，为什么还得跑到屏幕正中间才能跳？**
+**从哪儿起跳，落在哪儿，要不要先缩小一点，都得看她的个头和屏幕的大小。** 哪怕几块屏幕的尺寸和分辨率各不相同，她换屏前后看起来也能差不多高。
 
-跨屏散步从这个问题开始。只要下方有地方站稳，她就从原地跳下去。要是站得太偏，她会先往旁边走几步，找到最近的安全起跳点。
+> 这是我基于 Coopanion 0.2.28 做的非官方试用版。目前先公开设计说明和校验清单，暂不提供程序下载。
 
-> **这次公开的是设计说明和版本校验清单。** 这是一份非官方 Windows 原型记录。完整程序、源码补丁、形象和服装素材均未在本仓库发布。
+## 她是怎么过去的？
 
-## 一趟散步，五个细节
-
-| 桌上的情景 | 她会怎么做 |
+| 你会看到什么 | 我做了哪些改动 |
 | :--- | :--- |
-| **上下两块屏，宽度不同** | 在两屏重叠的范围里，尽量从脚边起跳。边缘还要留出能让身体站稳的空间。 |
-| **旁边的屏高了一截** | 从相邻的侧边出发。地面差不多高就走过去，有落差就跳上去或跳下来。 |
-| **系统里的位置和实物对不上** | 按系统排列认方向，再按你校准的两块屏幕亮边，找出真正对得上的落点。 |
-| **换了屏，身高也跟着变** | 参考显示尺寸、系统缩放和观看距离，尽量让她看起来一样大。屏幕尺寸报错了，可以用尺子校准。 |
-| **小窝装不下现在的她** | 菜单会提示需要缩小。选好再出发，回大屏也保留刚带过来的身高。 |
+| **能走，也能跑** | 在桌宠的右键菜单里点「跨屏散步」，选一块屏，再点「走过去」或「跑过去」。 |
+| **知道在哪儿起跳** | 她会根据电脑里的屏幕排列和自己的个头找落点。能直接跳就跳，够不着就先走几步。 |
+| **换屏后，个头还是差不多大** | 程序会参考屏幕的实际尺寸、系统缩放和观看距离，尽量让她看起来一样高。如果电脑认错了屏幕尺寸，你也可以用尺子量一量，手动校准。 |
+| **个头太大，进不去怎么办？** | 菜单会提示「缩小后走过去」或「缩小后跑过去」。等她回来，还是刚才那副小个头。 |
+| **跑得太快，偶尔会撞晕** | 平时跑到边上，她会刹住脚。点「试试全力撞墙」，她得跑到最快才会被弹开，晕乎一小会儿。 |
 
-这一版从桌宠的右键菜单出发。窗口负责认路、找落点，形象负责表现走跑、起跳和落地。沿用原有动作与骨架，另加了跨屏衔接和全力冲刺时的碰墙反馈。
+### 我最喜欢的一个小细节
 
-**测试进度**　已用原版三套形象在独立环境模拟多屏走跳。打包后的完整程序仍待真实多屏验证，第三方形象需要分别测试。当前记录只涵盖 Windows 版。
+我家桌宠的小窝，是音响上那块窄窄的屏幕。
 
-## 创作与来源
+刚开始，她每次回窝都得绕一段路。我看了好几回，心想，明明一步就能跳回家，干嘛还要多走这么远呀？
 
-| 署名 | 对应的工作 |
-| :--- | :--- |
-| **[多肉奈](https://github.com/DUOROUNAI)** | 跨屏散步的交互设计、Windows 原型改动与测试。使用 AI 辅助开发。 |
-| **[Pal AI Lab · Coopanion](https://github.com/Pal-AI-Lab/Coopanion/releases/tag/v0.2.28)** 与原项目贡献者 | 原版桌宠软件、[内置桌宠模块](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2/packages/cortico-world-desktop-pet)、共用身体与原生动作。形象、美术及其他素材归各自原作者。 |
-| **[Pal AI Lab · Cortico](https://github.com/Pal-AI-Lab/Cortico)** 与原项目贡献者 | Coopanion 使用的底层框架。本原型没有修改 Cortico，也没有作为独立 World 扩展上架。 |
+现在，只要能稳稳落地，她就直接跳回去了。
 
-**社区交流**　感谢 Coopanion 作者对形象包接口方向的建议，也感谢[双宠舞台](https://www.npmjs.com/package/cortico-world-duo-stage)作者愿意分享动作实现。这个版本的走跳基于 Coopanion 自带的动作，不需要安装双宠舞台。
+## 这版测得怎么样了？
 
-**相关工作**　[o3omeowww-design 的 Fishway](https://github.com/o3omeowww-design/coopanion-fishway) 探索了窗口移动方案，[BeifangNight 在 Coopanion 提出的 #869](https://github.com/Pal-AI-Lab/Coopanion/issues/869) 讨论了桌宠跨显示器走动的需求。这里记录的是多肉奈这份原型的具体实现，不主张首创所有桌宠跨屏方式。
+我在电脑上模拟了三块屏幕，用原版的三套形象分别试了走、跑、跳和缩小后换屏。Coo、哈基米和大肥鱼都顺利跑完了。
 
-## 版本留档
+这次打包的试用版还要接上几台显示器再试一遍。其他作者做的形象包能用上哪些功能，也得换上试过才知道。
 
-**`screenhop-preview-01`**　·　2026 年 12 月 21 日整理　·　公开时间以 GitHub 发布记录为准
+## 创作与致谢
 
-[查看 11 项校验值](./SHA256SUMS.txt)　·　[查看原版许可](https://github.com/Pal-AI-Lab/Coopanion/blob/8d3b478fcd37d735608e2a9b12a36ce1762636e2/LICENSE)
+**[多肉奈](https://github.com/DUOROUNAI) · 跨屏散步**  
+从怎么选屏、在哪儿起跳，到换屏后怎么保持身高，都是我在养桌宠的过程中一点点琢磨出来的。我也加了屏幕校准和冲刺撞墙的小互动。这一版在人工智能的协助下完成了开发和测试。
+
+**[Pal AI Lab](https://github.com/Pal-AI-Lab) 和原项目的贡献者 · 桌宠与原生动作**  
+桌宠来自 [Coopanion 0.2.28](https://github.com/Pal-AI-Lab/Coopanion/releases/tag/v0.2.28)。我改了[原版的桌宠功能](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2/packages/cortico-world-desktop-pet)，走、跑、起跳和落地都沿用原有的骨架和动作。各套形象、美术和其他素材归各自的原作者。原版使用的底层框架 [Cortico](https://github.com/Pal-AI-Lab/Cortico) 保持不变。跨屏散步目前还不能从扩展市场单独安装。
+
+**谢谢一起出主意的朋友们**  
+感谢 Coopanion 作者建议我从形象包入手，看看怎样才能让不同的桌宠都用上跨屏功能。也谢谢[双宠舞台](https://www.npmjs.com/package/cortico-world-duo-stage)的作者愿意分享动作的做法。用这一版跨屏散步，无需另外安装双宠舞台。
+
+也有朋友和我一样，想让桌宠去别的屏幕逛逛。[BeifangNight 提过这个需求](https://github.com/Pal-AI-Lab/Coopanion/issues/869)，[o3omeowww-design 的 Fishway](https://github.com/o3omeowww-design/coopanion-fishway) 也尝试过移动桌宠窗口。这页记下的是我自己的做法。
+
+---
+
+## 拿到试用包后，怎么知道是不是这一版？
+
+**第一版 · 适用于 64 位 Windows 系统**　·　2026 年 12 月 21 日整理　·　[查看发布记录](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)
 
 <details>
-<summary><strong>拿到了原始试用包？展开核对文件和源码版本</strong></summary>
+<summary><strong>点开查看核对方法和对应的源码</strong></summary>
 
-Windows 便携试用包共 **268,639,962 字节**。原始 ZIP 的 SHA-256 为
+版本编号为 `screenhop-preview-01`。原始压缩包的大小为 **268,639,962 字节**。核对时请用收到的原包。
+
+1. 打开 Windows PowerShell，输入 `Get-FileHash -Algorithm SHA256`，末尾再加一个空格。
+2. 把收到的压缩包拖进窗口，按回车。
+3. 找到结果里 `Hash` 下面那串字符，和下面这行逐一比对。字母大小写不影响结果。
 
 ```text
 a17f72a2ec093a8c22862fa9673c14f5ff3a320153b3c18391a296aa3df0b261
 ```
 
-在 Windows PowerShell 中输入 `Get-FileHash -Algorithm SHA256`，按一个空格，把 ZIP 拖入窗口，按回车。将结果与上面这行对照，字母大小写可以忽略。只改文件名不会影响结果，重新压缩可能会改变它。
+改文件名不会改变校验码，解压后重新打包就可能变了。
 
-清单列出试用 ZIP、接口说明 PDF、两份源码差异及七个改动文件。ZIP 和 PDF 用通用文件名标记。七个文件都在 Coopanion 内置桌宠模块中，涉及窗口、桌宠页面、形象通信和共用身体。
+[完整清单](./SHA256SUMS.txt) 里有 11 项，分别是试用包、接口说明文档、两份代码改动对照和七个改过的文件。清单里给试用包和说明文档用了简短的文件名，和你收到的名字可能不同。
 
-- [v0.2.28 对应源码](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2) 对应试用包中实际使用的改动。
-- [开发分支快照 2b1d484](https://github.com/Pal-AI-Lab/Coopanion/tree/2b1d4845d0ae2a3af84ac9d94389fcbdef3eb5ca) 对应另一份供评审的源码差异。两份差异分别使用，不能叠加。
+如果你想对照源码，请按手头的版本选一份补丁。
 
-原型随包说明将 Coopanion 及本次代码改动标为 `AGPL-3.0-or-later`。原项目另附的许可说明见上方链接，其他组件保留各自许可。
+- [原版 0.2.28](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2) 对应这次的试用包。
+- [开发版 2b1d484](https://github.com/Pal-AI-Lab/Coopanion/tree/2b1d4845d0ae2a3af84ac9d94389fcbdef3eb5ca) 对应另一份供开发者评审的改动。两份补丁不能叠加使用。
+
+按试用包里的说明，Coopanion 和这次改动的代码采用 `AGPL-3.0-or-later`。详见[原项目的许可及附加说明](https://github.com/Pal-AI-Lab/Coopanion/blob/8d3b478fcd37d735608e2a9b12a36ce1762636e2/LICENSE)。其他组件沿用各自的许可。
 
 </details>
