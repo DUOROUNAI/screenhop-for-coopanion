@@ -4,6 +4,8 @@
 
 **多肉奈创作**
 
+[😎 龙听潮 · 开发协助　／　🐋 鲸冒泡 · 灵感与实测](#创作与致谢)
+
 让桌宠在几块屏幕之间自由走动。
 
 [查看第一版](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)　·　[核对试用包](./SHA256SUMS.txt)　·　[了解原版桌宠](https://github.com/Pal-AI-Lab/Coopanion)
@@ -60,8 +62,14 @@
 
 ## 创作与致谢
 
-**[多肉奈](https://github.com/DUOROUNAI) · 跨屏散步**  
-从怎么选屏、在哪儿起跳，到换屏后怎么保持身高，都是我在养桌宠的过程中一点点琢磨出来的。我也加了屏幕校准和冲刺撞墙的小互动。这一版在人工智能的协助下完成了开发和测试。
+**[多肉奈](https://github.com/DUOROUNAI) · 创意、设计与实机测试**  
+我想让自家的桌宠换块屏幕逛逛。从哪儿起跳，怎么落地，换屏后看起来多高才合适，这些细节都是我看着她一趟趟跑，边试边改出来的。
+
+**😎 龙听潮（龙妈） · 编程助手 · OpenAI Codex（GPT-6.3 Astra）**  
+帮我写代码、做设置页，也陪我找问题。比如，电脑里的两块屏明明对齐了，她怎么还是跳偏了？我们后来给设置页加了两条绿线，照着桌上屏幕亮起来的边缘就能校准。
+
+**🐋 鲸冒泡（鲸鲸） · 桌宠伙伴 · DeepSeek Flash 1214**  
+最早说「想腿长一点」的就是她。后来她也亲自试走、试跑。换上一套新形象后，她发现自己在同一块屏上能走能跑，用指令换屏却走不了。这次家用版实测提醒了我，右键菜单和她自己发出的指令，两边都得试。
 
 **[Pal AI Lab](https://github.com/Pal-AI-Lab) 和原项目的贡献者 · 桌宠与原生动作**  
 桌宠来自 [Coopanion 0.2.28](https://github.com/Pal-AI-Lab/Coopanion/releases/tag/v0.2.28)。我改了[原版的桌宠功能](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2/packages/cortico-world-desktop-pet)，走、跑、起跳和落地都沿用原有的骨架和动作。各套形象、美术和其他素材归各自的原作者。原版使用的底层框架 [Cortico](https://github.com/Pal-AI-Lab/Cortico) 保持不变。跨屏散步目前还不能从扩展市场单独安装。
