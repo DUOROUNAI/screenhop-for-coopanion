@@ -1,0 +1,140 @@
+--- a/packages/cortico-world-desktop-pet/web/kit/body.js
++++ b/packages/cortico-world-desktop-pet/web/kit/body.js
+@@ -275,9 +275,9 @@
+   let crossingJump=null, sideApproach=null, offstageUntil=0;
+   function crossingDone(kind,by){
+     if(!crossingJump)return;
+-    const {id}=crossingJump;
++    const {id,speed}=crossingJump;
+     crossingJump=null;
+-    onEvent(kind,{walkId:id,...at(),by});
++    onEvent(kind,{walkId:id,...at(),by,...(kind==='arrived' && speed ? {takeoffSpeed:speed} : {})});
+   }
+   // An intentional dash is separate from ordinary walks, throws and screen changes.
+   // Time in seconds and distances in the local stage's logical pixels.
+@@ -360,7 +360,7 @@
+   }
+
+
+-  function screenFlight(args,id){
++  function screenFlight(args,id,speed=0){
+     const leaving=args.to==='__screen_depart', dy=args.params?.dy;
+     if((dy!==1 && dy!==-1) || !String(id).startsWith(leaving?'jump-':'land-') ||
+        busy() || press || crossingJump || opts.still?.())return false;
+@@ -375,6 +375,15 @@
+       if(leaving&&p.approach){
+         const edge=side>0?maxX(side):minX(side);
+         const distance=(edge-pet.x)*side;
++        // Reserve a short runway inside both facing bounds, even for asymmetric bodies.
++        const room=(edge-(side>0?minX(-1):maxX(1)))*side;
++        const runway=Math.min(room,clamp(halfWidth()*S*2.5,120,240));
++        if(p.run && distance<=70 && runway>74){
++          pet.expr=null;
++          setMode('walk',{target:edge-side*runway,targetY:pet.gy,walkId:id});
++          sideApproach={id,args};
++          return true;
++        }
+         const run=!!p.run&&distance>70;
+         const lead=run?Math.min(140,Math.max(42,halfWidth()*S*.52),distance*.38):0;
+         if(distance>2){
+@@ -397,7 +406,7 @@
+         pet.faceVis=side;pet.x=start;pet.target=end;pet.fy=pet.gy-amount;
+         pet.vy=(amount-bend)/duration;pet.airKind='jump';setMode('air');
+       }
+-      crossingJump={id,leaving,dy,side,start,end,duration,amount,bend,elapsed:0,run:!!p.run&&!p.approach};
++      crossingJump={id,leaving,dy,side,start,end,duration,amount,bend,elapsed:0,speed};
+       return true;
+     }
+     if(leaving){
+@@ -706,11 +715,12 @@
+           break;
+         }
+         if (!dashing && dist < 1.5) {
++          const takeoff = run && sideApproach ? pet.speed : 0;
+           pet.speed = 0;
+           const id = pet.walkId; pet.walkId = 0;
+           if(sideApproach&&sideApproach.id===id){
+             const planned=sideApproach;sideApproach=null;
+-            if(!screenFlight(planned.args,id)){
++            if(!screenFlight(planned.args,id,takeoff)){
+               setMode('idle');onEvent('interrupted',{walkId:id,...at(),by:'busy'});
+             }
+             break;
+@@ -761,11 +771,11 @@
+         break;
+       }
+       case 'crouch': {
+-        const runningJump=crossingJump?.side&&crossingJump.run;
++        const runningJump=crossingJump?.side&&crossingJump.speed>0;
+         sqT = runningJump ? .18 : .24; sitT = runningJump ? .16 : .3;
+         if(runningJump){
+           const a=crossingJump;
+-          pet.x=clamp(a.start+a.side*240*Math.min(mt,.08),minX(a.side),maxX(a.side));
++          pet.x=clamp(a.start+a.side*a.speed*Math.min(mt,.08),minX(a.side),maxX(a.side));
+           leanT=10;
+         }
+         if (mt > (runningJump ? .08 : .16)) {
+--- a/packages/cortico-world-desktop-pet/web/pet-app.js
++++ b/packages/cortico-world-desktop-pet/web/pet-app.js
+@@ -680,7 +680,7 @@
+
+   const size=Math.min(f.scale,g.scale*ratio)*h;
+   const gap=Math.max(0,-span);
+-  if(!vertical&&Math.abs(delta)<=Math.max(4,size*.10)&&gap<=Math.max(4,fit*.1)){
++  if(!body.runHop&&!vertical&&Math.abs(delta)<=Math.max(4,size*.10)&&gap<=Math.max(4,fit*.1)){
+     return {...fixed,vertical:0,kind:'walk'};
+   }
+   // Screen topology chooses the edge. A tall pose on a short display must
+@@ -690,7 +690,7 @@
+   const halfTime=Math.sqrt(2*bend/2300);
+   const landing=Math.min(gw/(2*g.scale),w*ratio*.70+Math.min(110,halfTime*180));
+   return {...fixed,kind:delta<0?'side-up':delta>0?'side-down':'hop',vertical:0,
+-    side:dir,launch:dir>0?fw/f.scale-1:1,entry:dir>0?landing:gw/g.scale-landing,
++    side:dir,ratio,launch:dir>0?fw/f.scale-1:1,entry:dir>0?landing:gw/g.scale-landing,
+     rise:(Math.max(0,-delta)+clearance)/f.scale,
+     drop:(Math.max(0,delta)+clearance)/g.scale,
+     bendOut:bend/f.scale,bendIn:bend/g.scale,halfTime};
+@@ -766,7 +766,7 @@
+   if(!size||!from||!dest||from===dest||s.current!==from.id||s.revision!==to.revision||s.busy)return null;
+   const a=from.sight,b=dest.sight;
+   const room=d=>d.stage||{left:d.x,right:d.x+d.w,top:d.y,floor:d.floor-2*d.scale,scale:d.scale};
+-  const pose={...size,seam:s.seams?.[from.id+':'+dest.id]};
++  const pose={...size,runHop:to.run===true && !lowMotion(),seam:s.seams?.[from.id+':'+dest.id]};
+   let reduceTo;
+   if(a&&b&&size.base>0){
+     pose.targetRatio=sightUnits(b,size.base)/sightUnits(a,size.base);
+@@ -790,6 +790,12 @@
+ async function tripPlan(c){
+   const s=await host.navigation(null);
+   return crossReady(c)?estimateTrip(s,c.to,c.size):null;
++}
++// Only a completed side departure can add momentum, in destination units.
++function runningEntry(plan,speed,target){
++  if(!plan.side || !Number.isFinite(speed) || speed<=0)return plan.entry;
++  const room=Math.max(0,(target-plan.entry)*plan.side);
++  return plan.entry+plan.side*Math.min(room,speed*plan.halfTime*plan.ratio);
+ }
+ async function driveTrip(c,s){
+   const pet=c.pet,to=c.to;
+@@ -831,7 +837,7 @@
+     if(!crossReady(c)||Math.abs(innerWidth-moved.w)>2||Math.abs(innerHeight-moved.h)>2)return '窗口尺寸未稳定';
+     if(animated&&(p.side||p.vertical)){
+       const landing=stageAction(c,'land',id=>pet.move({to:'__screen_arrive',params:{
+-        x:p.entry,dy:p.vertical||p.side,side:p.side,drop:p.drop,bend:p.bendIn,time:p.halfTime}},id));
++        x:runningEntry(p,c.takeoffSpeed,innerWidth/2),dy:p.vertical||p.side,side:p.side,drop:p.drop,bend:p.bendIn,time:p.halfTime}},id));
+       for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(r));
+       document.body.style.opacity=oldOpacity;
+       if(!await landing)return '落地被打断';
+@@ -990,7 +996,11 @@
+ const walkTargets = new Map();
+ function onBody(kind, d) {
+   if (kind === 'arrived' || kind === 'interrupted') {
+-    if(crossing?.wait && d.walkId===crossing.edge){crossing.wait(kind==='arrived',d.by);return}
++    if(crossing?.wait && d.walkId===crossing.edge){
++      if(kind==='arrived' && d.walkId.startsWith('jump-'))crossing.takeoffSpeed=d.takeoffSpeed;
++      crossing.wait(kind==='arrived',d.by);
++      return;
++    }
+     if (!d.walkId || !walkTargets.has(d.walkId)) return;
+     walkTargets.delete(d.walkId);
+     const y = typeof d.y === 'number' ? d.y : at()?.y;

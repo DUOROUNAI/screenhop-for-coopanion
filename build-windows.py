@@ -22,7 +22,7 @@ NOTES = """跨屏散步 · 多肉奈创作 · Windows 试用版 02
 感谢墨韵瞳（Moyuntong）完成 Mac 适配和双屏实测，并发现了动作忙时缺少提示的问题。
 龙听潮协助开发与测试，鲸冒泡参与体验。项目和构建说明见 https://github.com/DUOROUNAI/screenhop-for-coopanion
 原版源码 https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2
-在原版源码根目录依次应用 review/v0.2.28.patch 和 review/menu-feedback.patch 可还原改动。
+在原版源码根目录依次应用 review/v0.2.28.patch、review/menu-feedback.patch 和 review/runup.patch 可还原改动。
 代码按 AGPL-3.0-or-later 提供，许可和附加说明见 review/LICENSE-Coopanion.txt。其他组件沿用原许可。
 """
 
@@ -41,7 +41,8 @@ def build(stock, source, output):
     if hashlib.sha256(patch).hexdigest() != FIRST:
         raise ValueError('第一版补丁与公布的校验码不符')
     fixes = (HERE / 'menu-feedback.patch').read_bytes().replace(b'\r\n', b'\n')
-    extra = {'使用说明.txt': NOTES.encode('utf-8-sig'),
+    runup = (HERE / 'runup.patch').read_bytes().replace(b'\r\n', b'\n')
+    extra = {'review/runup.patch': runup, '使用说明.txt': NOTES.encode('utf-8-sig'),
              'review/v0.2.28.patch': patch, 'review/menu-feedback.patch': fixes,
              'review/LICENSE-Coopanion.txt': source.read('ScreenHop-mac-source/LICENSE'),
              'review/build-windows.py': Path(__file__).read_bytes()}
@@ -50,7 +51,7 @@ def build(stock, source, output):
             file = Path(work) / name
             file.parent.mkdir(exist_ok=True, parents=True)
             file.write_bytes(stock.read(PREFIX + name))
-        for change in (patch, fixes):
+        for change in (patch, fixes, runup):
             subprocess.run(['git', '-c', 'core.autocrlf=false', 'apply', '-p3',
                             '--whitespace=error', '-'], cwd=work, input=change, check=True,
                            env={**os.environ, 'GIT_CEILING_DIRECTORIES': str(Path(work).parent)})
