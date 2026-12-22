@@ -1,0 +1,86 @@
+--- a/packages/cortico-world-desktop-pet/web/pet-app.js
++++ b/packages/cortico-world-desktop-pet/web/pet-app.js
+@@ -234,7 +234,7 @@
+ let windowShown = true;
+ function reportVisibility() { if (host) send({ t: 'visibility', hidden: !windowShown }); }
+ // the page itself always reads as visible (its window does not throttle it): the window process says when it is hidden
+-host?.onShown?.((shown) => { windowShown = shown; sfx.setShown(shown); reportVisibility(); if (!shown) { if (crossing) cancelCrossing('窗口已隐藏'); pinSlider(null); } });
++host?.onShown?.((shown) => { windowShown = shown; sfx.setShown(shown); reportVisibility(); if (!shown) { clearTripNotice(); if (crossing) cancelCrossing('窗口已隐藏'); pinSlider(null); } });
+ /** Clicks pass through because a fullscreen window covers the pet's display and the setting says so; the window process decides. */
+ let fullscreenThrough = false;
+ host?.onFullscreenThrough?.((on) => { fullscreenThrough = on; });
+@@ -701,6 +701,31 @@
+ // Local screen traversal for the four built-in kit-compatible figures.
+ // Only a matching source, destination and layout can commit a transfer.
+ let crossing=null;
++// Local menu feedback only. Never send these notices to the chat or speech queue.
++let tripNotice, tripNoticeTimer;
++function clearTripNotice() {
++  clearTimeout(tripNoticeTimer);
++  tripNotice?.remove();
++  tripNotice = null;
++}
++function showTripNotice(text, pet) {
++  if (!windowShown || body !== pet || !pet) return;
++  clearTripNotice();
++  const el = document.createElement('div');
++  el.className = 'hint';
++  el.dataset.screenhopNotice = '';
++  el.setAttribute('role', 'status');
++  el.textContent = text;
++  document.body.append(el);
++  const pose = at();
++  const left = (pose?.x ?? innerWidth / 2) - el.offsetWidth / 2;
++  const top = (pose?.box?.y ?? innerHeight) - el.offsetHeight - 12;
++  el.style.left = clamp(left, 8, Math.max(8, innerWidth - el.offsetWidth - 8)) + 'px';
++  el.style.top = clamp(top, 8, Math.max(8, innerHeight - el.offsetHeight - 8)) + 'px';
++  tripNotice = el;
++  tripNoticeTimer = setTimeout(clearTripNotice, 2400);
++}
++
+ function stageBusy(){
+   const l=at();
+   return !body || !l || l.mode!=='idle' || l.busy || l.pressing || pressing || following ||
+@@ -836,8 +861,13 @@
+     return {...rest,screens,review:!!s.review,physics:true,supported,reduced:lowMotion(),
+       busy:!!(s.busy||crossing||stageBusy())};
+   }
+-  if(to.from!==s.current||to.revision!==s.revision||s.busy||crossing)return null;
+-  if(!supported||stageBusy())return null;
++  if (to.from !== s.current || to.revision !== s.revision)
++    return { arrived: false, reason: '屏幕位置变了，请重新选一次。' };
++  if (!supported) return { arrived: false, reason: '这个形象暂时不能换屏。' };
++  if (s.busy || crossing || stageBusy())
++    return { arrived: false, reason: '请等当前动作结束后再试。' };
++  // A fast menu selection can arrive before the next animation frame clears still.
++  setBody({ still: false });
+   const c={id:nonce,to,pet:body,socket:ws,route:'screen',phase:'跨屏'};
+   crossing=c;
+   const stopped=new Promise(r=>{c.stop=r});
+@@ -899,11 +929,13 @@
+ }
+ // Keep the figure unaware of display identifiers and of the user's other windows.
+ async function chooseScreen() {
++  clearTripNotice();
+   const pet = body;
+   holdRoam(4);
+   try {
+     const snap = await navigateStage({});
+-    if (!snap?.supported || pet !== body) return;
++    if (!snap?.supported) return showTripNotice('暂时无法换屏，请重新打开菜单。', pet);
++    if (pet !== body) return;
+     const choice = await host.pickScreen({
+       revision: snap.revision, from: snap.current, reduced: snap.reduced,
+       targets: snap.screens.map(d => ({ id: d.id, enabled: !!d.kind, smaller: d.smaller })),
+@@ -912,9 +944,9 @@
+     if (choice.settings) return await host.openSight(travelBase());
+     const to = { ...choice, from: snap.current, revision: snap.revision };
+     const result = await navigateStage({ to, nonce: 'menu-' + Math.round(performance.now()) });
+-    if (!result?.arrived) console.info('[ScreenHop]', result?.reason || '请等当前动作结束再试');
++    if (!result?.arrived) showTripNotice(result?.reason || '暂时无法移动，请重新打开菜单。', pet);
+   } catch {
+-    console.warn('[ScreenHop] 暂时无法移动，请重新打开菜单。');
++    showTripNotice('暂时无法移动，请重新打开菜单。', pet);
+   }
+ }
+ function onOrder(m) {

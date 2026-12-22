@@ -4,11 +4,11 @@
 
 **多肉奈创作**
 
-[😎 龙听潮 · 开发协助　／　🐋 鲸冒泡 · 灵感与实测](#创作与致谢)
+[🍎 墨韵瞳 · Mac 适配　／　😎 龙听潮 · 开发协助　／　🐋 鲸冒泡 · 灵感与实测](#创作与致谢)
 
 让桌宠在几块屏幕之间自由走动。
 
-[查看第一版](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)　·　[核对试用包](./SHA256SUMS.txt)　·　[了解原版桌宠](https://github.com/Pal-AI-Lab/Coopanion)
+[试用与构建](./BUILD.md)　·　[查看第一版](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)　·　[核对试用包](./SHA256SUMS.txt)　·　[了解原版桌宠](https://github.com/Pal-AI-Lab/Coopanion)
 
 </div>
 
@@ -34,7 +34,15 @@
 
 </div>
 
-> 这是我基于 Coopanion 0.2.28 做的非官方试用版。这里公开了图文介绍、中文版 PDF 和第一版试用包的校验清单，暂不提供程序下载。
+> 这是我基于 Coopanion 0.2.28 做的非官方试用版。这里保留了图文介绍、中文版 PDF 和第一版的校验清单。
+
+### Mac 也能跨屏散步了
+
+[墨韵瞳](https://github.com/Moyuntong)让桌宠在两块缩放不同、摆放有高低差的 Mac 屏幕之间跑了个来回。用 Apple 芯片的朋友可以先看[他发布的 Mac 第一版](https://github.com/Moyuntong/screenhop-for-coopanion/releases/tag/screenhop-mac-arm64-preview-01)。这是未经 Apple 公证的试用包。
+
+**她还在走的时候，点了「跑过去」怎么没反应？** 墨韵瞳在 Mac 上发现了这个问题，我们在 Windows 上也遇到了。现在她会先做完手上的动作，屏幕上会短暂显示「请等当前动作结束后再试」。等她站稳了，再选一次就好。
+
+这项修复已经放进 [Windows 和 Mac 的新版构建方法](./BUILD.md)里。上面的 Mac 第一版和之前发出的 Windows 第一版都还没有这条提示。
 
 ## 她是怎么过去的？
 
@@ -65,6 +73,9 @@
 **[多肉奈](https://github.com/DUOROUNAI) · 创意、设计与实机测试**  
 我想让自家的桌宠换块屏幕逛逛。从哪儿起跳，怎么落地，换屏后看起来多高才合适，这些细节都是我看着她一趟趟跑，边试边改出来的。
 
+**[墨韵瞳（Moyuntong）](https://github.com/Moyuntong) · Mac 适配与双屏实测**  
+他把跨屏散步带到了 Apple Silicon Mac 上，适配了不同缩放下的屏幕位置和校准尺，还查出了桌宠忙时点菜单没反应的原因。[查看他的改动](https://github.com/DUOROUNAI/screenhop-for-coopanion/pull/1) · [查看问题记录](https://github.com/DUOROUNAI/screenhop-for-coopanion/issues/2)
+
 **😎 龙听潮（龙妈） · 编程助手 · OpenAI Codex（GPT-6.3 Astra）**  
 帮我写代码、做设置页，也陪我找问题。比如，电脑里的两块屏明明对齐了，她怎么还是跳偏了？我们后来给设置页加了两条绿线，照着桌上屏幕亮起来的边缘就能校准。
 
@@ -81,7 +92,7 @@
 
 ---
 
-## 拿到试用包后，怎么知道是不是这一版？
+## 怎么核对第一版 Windows 试用包？
 
 **第一版 · 适用于 64 位 Windows 系统**　·　2026 年 12 月 21 日整理　·　[查看发布记录](https://github.com/DUOROUNAI/screenhop-for-coopanion/releases/tag/screenhop-preview-01)
 
@@ -104,7 +115,7 @@ a17f72a2ec093a8c22862fa9673c14f5ff3a320153b3c18391a296aa3df0b261
 
 清单里的接口说明是第一版的文档。首页这份三页图解是后来补充的，两份 PDF 的校验码不同。
 
-[在 Apple Silicon Mac 上复现第一版](./mac/README.md)（开发者自备两份原包）。
+[Mac 适配与验证说明](./mac/README.md) · [新版构建方法](./BUILD.md)
 
 如果你想对照源码，请按手头的版本选一份补丁。
 
