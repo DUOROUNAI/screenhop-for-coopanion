@@ -1,0 +1,89 @@
+--- a/packages/cortico-world-desktop-pet/host/electron-main.cjs
++++ b/packages/cortico-world-desktop-pet/host/electron-main.cjs
+@@ -497,2 +497,22 @@
+
++// macOS arranges displays in points. Retina backing pixels are local to one display.
++const macDisplays = process.platform === 'darwin';
++function macMonitorReader(koffi) {
++  const cg = koffi.load('/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics');
++  const size = cg.func('CGDisplayScreenSize', koffi.struct({width:'double',height:'double'}), ['uint32_t']);
++  const vendor = cg.func('uint32_t CGDisplayVendorNumber(uint32_t)');
++  const model = cg.func('uint32_t CGDisplayModelNumber(uint32_t)');
++  const serial = cg.func('uint32_t CGDisplaySerialNumber(uint32_t)');
++  return id => {
++    const identity = [vendor(id),model(id),serial(id)||('display-'+id)];
++    const key = createHash('sha256').update(identity.join(':')).digest('hex').slice(0,32);
++    const {width,height} = size(id);
++    const mm = [width,height].every(n=>Number.isFinite(n) && n>=20 && n<=4000) ? [width,height] : null;
++    return {key,mm};
++  };
++}
++function macStage(a) {
++  return {left:a.x, right:a.x+a.width, top:a.y, floor:a.y+a.height-(a.below||0)-2, scale:1};
++}
++
+ // Per pet process. Only read sizes at launch and topology changes.
+@@ -504,2 +524,3 @@
+  if(process.platform==='win32')try{reader=monitorReader(require('koffi'))}catch{}
++ if(macDisplays)try{reader=macMonitorReader(require('koffi'))}catch{warn('无法读取显示器尺寸，可手动校准')}
+  const between=(x,a,b)=>Number.isFinite(x)&&x>=a&&x<=b;
+@@ -519,3 +540,3 @@
+    const rows=screens.map(d=>{
+-     const b=d.bounds,s=d.scaleFactor||1,a=coverArea(d,overTaskbar);
++     const b=d.bounds,s=macDisplays?1:d.scaleFactor||1,a=coverArea(d,overTaskbar);
+      const w=Math.round(b.width*s),h=Math.round(b.height*s);
+@@ -523,3 +544,5 @@
+
+-     try{
++     if(macDisplays){
++       try{details=reader?.(d.id)}catch{warn('无法读取显示器尺寸，可手动校准')}
++     }else try{
+        const p=screen.dipToScreenPoint({x:b.x+Math.floor(b.width/2),y:b.y+Math.floor(b.height/2)});
+@@ -528,3 +551,3 @@
+      }catch{}
+-     const physical=monitorSize(details?.bytes,w,h);
++     const physical=details?.mm?{mm:details.mm,source:'cm'}:monitorSize(details?.bytes,w,h);
+      const auto=physical?Math.hypot(...physical.mm):0;
+@@ -533,3 +556,3 @@
+      const autoSource=physical?.source||'missing';
+-     return {key,id:d.id,x,y,w,h,rotation:d.rotation||0,scale:s,width:a.width,height:a.height-(a.below||0)-2,primary:d.id===primary,
++     return {key,id:d.id,x,y,w,h,rotation:d.rotation||0,scale:s,backing:d.scaleFactor||1,width:a.width,height:a.height-(a.below||0)-2,primary:d.id===primary,
+        auto,autoSource,diagonal:manual?saved.diagonal:auto,source:manual?(saved.estimate?'estimate':'manual'):autoSource,
+@@ -609,3 +632,11 @@
+  }
+- const page=html=>'data:text/html;charset=utf-8,'+encodeURIComponent(html);
++ const page=html=>{
++     const content = macDisplays ? html
++       .replaceAll('Windows 设置 → 系统 → 屏幕','系统设置 → 显示器 → 排列')
++       .replaceAll('Windows 设置','系统设置')
++       .replace('系统缩放 ', '逻辑点 · 渲染倍率 ')
++       .replace('Math.round(row.scale*100)', 'Math.round(row.backing*100)')
++       .replace('Math.round(actual*r.scale)', 'Math.round(actual*r.backing)') : html;
++     return 'data:text/html;charset=utf-8,'+encodeURIComponent(content);
++ };
+  async function compare(rows){
+@@ -628,4 +659,4 @@
+      const measured=await m.webContents.executeJavaScript('[document.querySelector("p").getBoundingClientRect().width*devicePixelRatio,devicePixelRatio]');
+-     if(Math.abs(measured[1]-r.scale)>.02||screen.getDisplayMatching(m.getBounds()).id!==d.id)throw Error('dpi');
+-     pixels.push(measured[0]);m.showInactive();
++     if(Math.abs(measured[1]-r.backing)>.02||screen.getDisplayMatching(m.getBounds()).id!==d.id)throw Error('dpi');
++     pixels.push(measured[0]*r.scale/r.backing);m.showInactive();
+    }
+@@ -979,3 +1010,3 @@
+   });
+-  // Window-owned navigation. All public coordinates are physical virtual desktop
++  // Window-owned navigation. The desktop uses macOS points or Windows physical
+   // pixels. Only cover() owns displayId and the taskbar floor calculation.
+@@ -985,3 +1016,3 @@
+   function navigationSnapshot() {
+-    if (process.platform !== 'win32' || !win?.isVisible() || win.isDestroyed()) return null;
++    if ((!macDisplays && process.platform !== 'win32') || !win?.isVisible() || win.isDestroyed()) return null;
+     const all = screen.getAllDisplays(), primary = screen.getPrimaryDisplay().id;
+@@ -998,2 +1029,7 @@
+       const b = d.bounds, s = d.scaleFactor, area = coverArea(d, overTaskbar);
++      if (macDisplays) return {
++        id:String(d.id), stage:macStage(area), sight:vision?.profile(d.id)??null,
++        x:b.x, y:b.y, w:b.width, h:b.height, scale:1, primary:d.id===primary,
++        floor:area.y+area.height-(area.below||0)
++      };
+       const cx = Math.floor(b.width/2), cy = Math.floor(b.height/2);
