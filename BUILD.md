@@ -23,7 +23,13 @@ py -3 build-windows.py Coopanion-0.2.28-win-x64-portable.zip ScreenHop-mac-sourc
 
 按[墨韵瞳的 Mac 构建说明](./mac/README.md)准备官方 Mac 原包。在本仓库根目录运行新版 `mac/build.sh`，会在本地签名前应用同一份菜单修复。直接下载旧应用不会自动更新。
 
-## 这次怎么测的
+## 当前源码的手动换屏
+
+桌宠自己走、跑、张望或坐下时，选好另一屏即可改道。外部指定的走跑任务仍受保护。起跳、拖拽、睡眠和对话期间不会排队补发换屏请求。这个变化只针对手动换屏，不改变撞墙。
+
+构建后可用 Node.js 22 或更高版本运行 `node test-roam.mjs "<桌宠包目录>"`。Mac 包目录是 `跨屏散步 Mac.app/Contents/Resources/app/node_modules/cortico-world-desktop-pet`，Windows 解压后是 `resources/app/node_modules/cortico-world-desktop-pet`。该测试检查动作来源和停止行为。双屏验收时，等她自行走动再选另一屏，确认一次选择就到达。用外部移动指令对照，原任务应继续。
+
+## 02 发布快照的测试记录
 
 [墨韵瞳发现的问题](https://github.com/DUOROUNAI/screenhop-for-coopanion/issues/2)在 Windows 第一版上也能复现。桌宠自己散步时选「跑过去」，菜单关了，她还沿着原来的路走，屏幕上没有提示。
 
