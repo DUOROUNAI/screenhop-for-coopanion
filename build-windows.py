@@ -17,7 +17,7 @@ FILES = ('host/electron-main.cjs', 'host/preload.cjs', 'web/kit/body.js',
          'web/pet-app.js', 'web/pet.css', 'web/body-host.js', 'web/figure-frame.js')
 NOTES = """跨屏散步 · 多肉奈创作 · Windows 试用版 02
 请解压到新文件夹，启动 Coopanion.exe。不要覆盖日常使用的桌宠或复制个人数据。
-右键桌宠，点「跨屏散步」，选好屏幕再点「跑过去」。她还在走动或起跳时，请等她站稳后再试。
+右键桌宠，点「跨屏散步」，选好屏幕再点「跑过去」。自主散步时可直接改道，起跳或执行其他移动任务时请稍后再试。
 这份非官方试用版沿用 Coopanion 0.2.28 的形象和原生动作。原作和素材归各自作者。
 感谢墨韵瞳（Moyuntong）完成 Mac 适配和双屏实测，并发现了动作忙时缺少提示的问题。
 龙听潮协助开发与测试，鲸冒泡参与体验。项目和构建说明见 https://github.com/DUOROUNAI/screenhop-for-coopanion

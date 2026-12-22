@@ -9,10 +9,11 @@
  /** Clicks pass through because a fullscreen window covers the pet's display and the setting says so; the window process decides. */
  let fullscreenThrough = false;
  host?.onFullscreenThrough?.((on) => { fullscreenThrough = on; });
-@@ -701,6 +701,31 @@
+@@ -701,9 +701,34 @@
  // Local screen traversal for the four built-in kit-compatible figures.
  // Only a matching source, destination and layout can commit a transfer.
  let crossing=null;
+-function stageBusy(){
 +// Local menu feedback only. Never send these notices to the chat or speech queue.
 +let tripNotice, tripNoticeTimer;
 +function clearTripNotice() {
@@ -38,26 +39,50 @@
 +  tripNoticeTimer = setTimeout(clearTripNotice, 2400);
 +}
 +
- function stageBusy(){
++function stageBusy(allowRoam = false){
    const l=at();
-   return !body || !l || l.mode!=='idle' || l.busy || l.pressing || pressing || following ||
-@@ -836,8 +861,13 @@
+-  return !body || !l || l.mode!=='idle' || l.busy || l.pressing || pressing || following ||
++  return !body || !l || (l.mode!=='idle' && !(allowRoam && l.roaming)) || l.busy || l.pressing || pressing || following ||
+     !windowShown || watching || fullscreenFaded || fullscreenThrough || switching() ||
+     walkTargets.size || acts.length || T<actUntil || !!item || queue.length || !menu.hidden ||
+     sliding() || !!sizeFlight || drawnScale.moving || listen.phase || bodyState.thinking ||
+@@ -834,15 +859,21 @@
+       return {...row,kind:plan?.kind,smaller:!!plan?.reduceTo};
+     });
      return {...rest,screens,review:!!s.review,physics:true,supported,reduced:lowMotion(),
-       busy:!!(s.busy||crossing||stageBusy())};
-   }
+-      busy:!!(s.busy||crossing||stageBusy())};
+-  }
 -  if(to.from!==s.current||to.revision!==s.revision||s.busy||crossing)return null;
 -  if(!supported||stageBusy())return null;
++      busy:!!(s.busy||crossing||stageBusy(true))};
++  }
 +  if (to.from !== s.current || to.revision !== s.revision)
 +    return { arrived: false, reason: '屏幕位置变了，请重新选一次。' };
 +  if (!supported) return { arrived: false, reason: '这个形象暂时不能换屏。' };
-+  if (s.busy || crossing || stageBusy())
++  const changeScreen = to.id !== s.current && to.action !== 'bump';
++  if (s.busy || crossing || stageBusy(changeScreen))
 +    return { arrived: false, reason: '请等当前动作结束后再试。' };
 +  // A fast menu selection can arrive before the next animation frame clears still.
 +  setBody({ still: false });
    const c={id:nonce,to,pet:body,socket:ws,route:'screen',phase:'跨屏'};
    crossing=c;
    const stopped=new Promise(r=>{c.stop=r});
-@@ -899,11 +929,13 @@
+   c.timer=setTimeout(()=>{if(crossing===c)cancelCrossing('动作超时')},30000);
+-  holdRoam(3);
++  if (changeScreen) body.set({ screenTrip: true }); else holdRoam(3);
+   try{
+     const result=await Promise.race([driveTrip(c,s),stopped]);
+     if(result!==true||crossing!==c)return {id:to.id,arrived:false,reason:typeof result==='string'?result:'已停止'};
+@@ -853,7 +884,7 @@
+       if(!c.done)cancelCrossing('动作中断');
+       else{clearTimeout(c.timer);crossing=null}
+     }
+-    if(body===c.pet)holdRoam(1);
++    if (body === c.pet && !crossing) body.set({ screenTrip: false, hold: 1 });
+   }
+ }
+
+@@ -899,11 +930,13 @@
  }
  // Keep the figure unaware of display identifiers and of the user's other windows.
  async function chooseScreen() {
@@ -72,7 +97,7 @@
      const choice = await host.pickScreen({
        revision: snap.revision, from: snap.current, reduced: snap.reduced,
        targets: snap.screens.map(d => ({ id: d.id, enabled: !!d.kind, smaller: d.smaller })),
-@@ -912,9 +944,9 @@
+@@ -912,9 +945,9 @@
      if (choice.settings) return await host.openSight(travelBase());
      const to = { ...choice, from: snap.current, revision: snap.revision };
      const result = await navigateStage({ to, nonce: 'menu-' + Math.round(performance.now()) });
@@ -84,3 +109,80 @@
    }
  }
  function onOrder(m) {
+--- a/packages/cortico-world-desktop-pet/web/kit/body.js
++++ b/packages/cortico-world-desktop-pet/web/kit/body.js
+@@ -171,6 +171,7 @@
+   let W = 0, H = 0, floorY = 0, S = .42, T = 0;
+   let roam = opts.roam ?? 'free';
+   let skin = opts.skin || null;
++  let screenTrip = false, roaming = false; // Only a ground action chosen by decide() may yield to the screen menu.
+   let hold = 0; // until T: an order from outside is in progress, free roaming waits
+   const freeGround = opts.ground === 'free';
+   const startFacing = opts.startFacing === -1 ? -1 : 1;
+@@ -428,6 +429,7 @@
+     }
+     // a walk or run asked for as a word is done once the body stops going, whatever stopped it
+     if ((prev === 'walk' || prev === 'run') && pet.walkWord && m !== prev) { onEvent('done', { word: pet.walkWord }); pet.walkWord = null; }
++    roaming = false;
+     pet.mode = m; pet.modeT = 0; pet.turned = false; pet.startle = false; pet.skid = false; pet.cue = 0;
+     Object.assign(pet, o);
+     if (prev !== m) onEvent('mode', { mode: m });
+@@ -581,6 +583,7 @@
+     // a sit she chose decides up front whether it ends in sleep, so she only gets drowsy when she will fall asleep
+     else if (pick === 'sit') { setMode('sit', { dur: rnd(6, 9), willSleep: Math.random() < .6 }); pet.lastAct = 'sit'; }
+     else if (pick !== 'wait') act(pick);
++    roaming = ['walk', 'run', 'look', 'sit'].includes(pet.mode);
+     if (pet.mode === 'idle' && T >= pet.nextAt) pet.nextAt = T + rnd(2, 4);
+   }
+
+@@ -609,7 +612,7 @@
+     let sqT = 0, strideT = 0, liftT = 0, leanT = 0, sitT = 0, bobT = 0, rate = 0, lookT = [0, 0], tiltT = 0;
+     let tk = 160, tc = 12, drowseT = 0;
+     const still = !!opts.still?.();
+-    const free = roam !== 'off' && T > hold && !opts.dialogOpen?.() && !still;
++    const free = !screenTrip && roam !== 'off' && T > hold && !opts.dialogOpen?.() && !still;
+
+     pet.blinkT -= dt; pet.blinkAge += dt;
+     if (pet.blinkT <= 0) { pet.blinkAge = 0; pet.blinkT = Math.random() < .2 ? .28 : rnd(2.2, 5.2); }
+@@ -1271,7 +1274,7 @@
+     const reachRight = narrow ? Math.max(right * S, box.x + box.w - pet.x) : right * S;
+     const reach = narrow ? Math.max(half * S, reachLeft, reachRight) : half * S;
+     return {
+-      x: pet.x, ...(freeGround ? { y: pet.gy } : {}), facing: pet.facing, mode: pet.mode, busy: busy(), pressing: !!press, cursor: pet.cursor,
++      x: pet.x, ...(freeGround ? { y: pet.gy } : {}), facing: pet.facing, mode: pet.mode, roaming, busy: busy(), pressing: !!press, cursor: pet.cursor,
+       moving: !!press || MOVING_MODES.has(pet.mode) || !!pet.pulse || Math.abs(pet.faceVis - pet.facing) > .05,
+       box, hit: hits(), bubble: anchor(), ...(custom?.anchors?.head && { head: toStage(...custom.anchors.head) }), side: { x: side.x, y: side.y, reach, reachLeft, reachRight },
+     };
+@@ -1312,6 +1315,13 @@
+     get skin() { return skin; },
+     setRoam(r) { roam = r; if (r !== 'off') pet.nextAt = T + 1; },
+     get roam() { return roam; },
++    // A long approach can outlast the menu hold. Do not start a new roam between windows.
++    setScreenTrip(active) {
++      screenTrip = active;
++      if (!active || !roaming || press) return;
++      pet.speed = 0;
++      setMode('idle');
++    },
+     /** Outside orders keep free roaming quiet for `seconds`. */
+     holdRoam(seconds) { hold = Math.max(hold, T + seconds); },
+     talk() { pet.talkK = 1; },
+@@ -1414,6 +1424,7 @@
+       if (ctl.freeGround && typeof y === 'number' && Number.isFinite(y)) ctl.pet.gy = ctl.pet.targetY = ctl.pet.fy = clamp(y, minY, maxY);
+     },
+     set(s) {
++      if (typeof s.screenTrip === 'boolean') ctl.setScreenTrip(s.screenTrip);
+       if (s.roam) ctl.setRoam(s.roam);
+       if (typeof s.hold === 'number') ctl.holdRoam(s.hold);
+       if (typeof s.dialogOpen === 'boolean') dialogOpen = s.dialogOpen;
+--- a/packages/cortico-world-desktop-pet/web/body-host.js
++++ b/packages/cortico-world-desktop-pet/web/body-host.js
+@@ -63,7 +63,7 @@
+   const pt = (p) => ({ x: clampTo(num(p?.x), 0, W), y: clampTo(num(p?.y), 0, H) });
+   return {
+     x: clampTo(num(l.x, W / 2), 0, W), ...(typeof l.y === 'number' && Number.isFinite(l.y) ? { y: clampTo(l.y, 0, H) } : {}), facing: l.facing === -1 ? -1 : 1, mode: typeof l.mode === 'string' ? l.mode.slice(0, 32) : 'idle',
+-    busy: !!l.busy, moving: !!l.moving, pressing: !!l.pressing,
++    roaming: l.roaming === true, busy: !!l.busy, moving: !!l.moving, pressing: !!l.pressing,
+     cursor: l.cursor === 'grab' || l.cursor === 'grabbing' ? l.cursor : '',
+     box,
+     hit: (Array.isArray(l.hit) ? l.hit : []).map((c) => ({ x: num(c?.x), y: num(c?.y), r: Math.max(0, num(c?.r)) })),
