@@ -104,6 +104,8 @@ a17f72a2ec093a8c22862fa9673c14f5ff3a320153b3c18391a296aa3df0b261
 
 清单里的接口说明是第一版的文档。首页这份三页图解是后来补充的，两份 PDF 的校验码不同。
 
+[在 Apple Silicon Mac 上复现第一版](./mac/README.md)（开发者自备两份原包）。
+
 如果你想对照源码，请按手头的版本选一份补丁。
 
 - [原版 0.2.28](https://github.com/Pal-AI-Lab/Coopanion/tree/8d3b478fcd37d735608e2a9b12a36ce1762636e2) 对应这次的试用包。
