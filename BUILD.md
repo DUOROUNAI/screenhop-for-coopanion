@@ -6,7 +6,7 @@
 
 ## 想用带提示的版本
 
-先下载本仓库的完整源码并解压，再从[墨韵瞳的发布页](https://github.com/Moyuntong/screenhop-for-coopanion/releases/tag/screenhop-mac-arm64-preview-01)下载 `ScreenHop-mac-source.zip`，保留压缩包原样。里面的 `v0.2.28.patch` 和多肉奈的第一版 Windows 试用包里那份完全相同。两边都用这份改动，再加上[共用的菜单修复](./menu-feedback.patch)。
+先下载本仓库的完整源码并解压，再从[墨韵瞳的发布页](https://github.com/Moyuntong/screenhop-for-coopanion/releases/tag/screenhop-mac-arm64-preview-01)下载 `ScreenHop-mac-source.zip`，保留压缩包原样。里面的 `v0.2.28.patch` 和多肉奈的第一版 Windows 试用包里那份完全相同。两边都用这份改动，再依次应用[菜单修复](./menu-feedback.patch)和[助跑修复](./runup.patch)。
 
 ### Windows 64 位
 
@@ -39,3 +39,8 @@ Windows 测试使用原版大肥鱼、独立数据目录和真实三屏窗口。
 
 跨屏散步由多肉奈创作。Mac 适配和问题定位由[墨韵瞳](https://github.com/Moyuntong)完成。原作、素材和其他贡献见[创作与致谢](./README.md#创作与致谢)。本次改动沿用 [Coopanion 的 AGPL-3.0-or-later 许可和附加说明](https://github.com/Pal-AI-Lab/Coopanion/blob/8d3b478fcd37d735608e2a9b12a36ce1762636e2/LICENSE)。
 
+## 贴边助跑回归
+
+用支持跳跃的形象在屏幕边缘选择「跑过去」。空间足够时应先向屏内走几步，再转身助跑并起跳。普通平路走过去仍然步行，低动效和上下屏校准沿用原逻辑。已发布的 02 压缩包不包含这次改动。
+
+用 Node.js 22 或更高版本运行 `node test-runup.mjs <构建后的桌宠包目录>`。Mac 目录为 `跨屏散步 Mac.app/Contents/Resources/app/node_modules/cortico-world-desktop-pet`，Windows 解压后为 `resources/app/node_modules/cortico-world-desktop-pet`。脚本检查动作、取消和落点计算。双屏窗口切换需另行实测。
